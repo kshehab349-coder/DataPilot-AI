@@ -1,0 +1,26 @@
+body {
+  font-family: "Cairo", system-ui, -apple-system, sans-serif;
+}
+
+.drop-zone.dragover {
+  border-color: #22d3ee;
+  background-color: rgba(34, 211, 238, 0.08);
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #0f172a;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #334155;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #475569;
+}

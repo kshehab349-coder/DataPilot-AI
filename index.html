@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DataPilot AI | منصة تحليل البيانات الذكية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen">
+
+  <!-- Navbar -->
+  <header class="border-b border-slate-800 bg-slate-900/70 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center font-extrabold text-slate-950 shadow-lg">
+          DP
+        </div>
+        <div>
+          <h1 class="text-lg font-extrabold tracking-tight text-white">DataPilot AI</h1>
+          <p class="text-[11px] text-slate-400 -mt-1">منصة تحليل البيانات الذكية (Full-Stack + API)</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-3 text-xs">
+        <span id="apiStatusBadge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          جاري فحص الـ API...
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+
+    <!-- Hero & Upload Section -->
+    <section class="grid lg:grid-cols-12 gap-6 items-stretch">
+      <div class="lg:col-span-5 flex flex-col justify-center space-y-4">
+        <span class="inline-flex w-fit items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
+          FastAPI + Pandas + Chart.js
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold leading-tight text-white">
+          ارفع بياناتك وخلي الـ <span class="text-transparent bg-clip-text bg-gradient-to-l from-cyan-400 to-indigo-400">Agent</span> يطلعلك أفضل النتائج
+        </h2>
+        <p class="text-slate-400 text-sm leading-relaxed">
+          ارفع أي ملف CSV أو Excel وهتحصل فوراً على تحليل استكشافي شامل (EDA)، كشف القيم المفقودة والشاذة، أقوى العلاقات الإحصائية، رسوم بيانية تفاعلية، وتوصيات عملية جاهزة للعرض.
+        </p>
+      </div>
+
+      <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+        <form id="analyzeForm" class="space-y-4">
+          <div id="dropZone" class="drop-zone border-2 border-dashed border-slate-700 hover:border-indigo-500 rounded-xl p-8 text-center cursor-pointer transition bg-slate-950/50">
+            <input type="file" id="fileInput" accept=".csv,.xlsx,.xls" class="hidden" />
+            <div class="w-12 h-12 mx-auto mb-3 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center text-2xl">
+              📊
+            </div>
+            <p class="font-bold text-slate-200" id="fileLabel">اضغط لاختيار ملف أو اسحبه وأفلته هنا</p>
+            <p class="text-xs text-slate-400 mt-1">يدعم صيغ CSV, XLSX, XLS</p>
+          </div>
+
+          <div>
+            <label for="questionInput" class="block text-xs font-semibold text-slate-300 mb-1.5">
+              اسأل الـ Agent سؤال محدد عن بياناتك (اختياري)
+            </label>
+            <input
+              type="text"
+              id="questionInput"
+              placeholder="مثال: ما هو أعلى منتج مبيعاً؟ أو هل توجد قيم مفقودة؟"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-slate-100 placeholder-slate-500"
+            />
+          </div>
+
+          <button
+            type="submit"
+            id="submitBtn"
+            class="w-full py-3 rounded-xl bg-gradient-to-l from-indigo-600 to-cyan-600 hover:from-indigo-500 hover:to-cyan-500 text-white font-bold text-sm transition shadow-lg disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          >
+            <span>تحليل البيانات الآن</span>
+          </button>
+        </form>
+
+        <div id="errorBox" class="hidden mt-4 p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-300 text-xs font-semibold"></div>
+      </div>
+    </section>
+
+    <!-- Results Dashboard (Hidden until analysis completes) -->
+    <section id="resultsSection" class="hidden space-y-6">
+
+      <!-- Agent Answer Banner -->
+      <div id="agentAnswerCard" class="hidden bg-gradient-to-l from-indigo-900/40 to-cyan-900/30 border border-indigo-500/40 rounded-2xl p-5">
+        <p class="text-xs font-bold text-cyan-300 mb-1">رد الـ AI Agent على سؤالك</p>
+        <p id="agentAnswerText" class="text-sm text-white font-semibold leading-relaxed"></p>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <p class="text-xs text-slate-400">عدد الصفوف</p>
+          <p id="kpiRows" class="text-2xl font-extrabold text-white mt-1">0</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <p class="text-xs text-slate-400">عدد الأعمدة</p>
+          <p id="kpiCols" class="text-2xl font-extrabold text-white mt-1">0</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <p class="text-xs text-slate-400">جودة البيانات</p>
+          <p id="kpiQuality" class="text-2xl font-extrabold text-emerald-400 mt-1">0%</p>
+        </div>
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <p class="text-xs text-slate-400">القيم المفقودة</p>
+          <p id="kpiMissing" class="text-2xl font-extrabold text-amber-400 mt-1">0</p>
+        </div>
+      </div>
+
+      <!-- Insights & Charts -->
+      <div class="grid lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+            <span>أهم النتائج والتوصيات</span>
+          </h3>
+          <ul id="insightsList" class="space-y-3 text-sm text-slate-300 leading-relaxed"></ul>
+        </div>
+
+        <div class="lg:col-span-7 grid sm:grid-cols-2 gap-4">
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <h3 id="barChartTitle" class="text-xs font-bold text-slate-300 mb-3">الرسم البياني الرئيسي</h3>
+            <div class="relative h-64">
+              <canvas id="barChart"></canvas>
+            </div>
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+            <h3 id="pieChartTitle" class="text-xs font-bold text-slate-300 mb-3">توزيع الفئات</h3>
+            <div class="relative h-64">
+              <canvas id="pieChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Numeric Summary Table -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 overflow-hidden">
+        <h3 class="text-base font-extrabold text-white mb-4">ملخص الأعمدة الرقمية (Statistical Summary)</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs">
+            <thead class="text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="py-2.5 px-3">العمود</th>
+                <th class="py-2.5 px-3">المتوسط (Mean)</th>
+                <th class="py-2.5 px-3">الوسيط (Median)</th>
+                <th class="py-2.5 px-3">أقل قيمة</th>
+                <th class="py-2.5 px-3">أعلى قيمة</th>
+                <th class="py-2.5 px-3">المجموع</th>
+                <th class="py-2.5 px-3">القيم الشاذة</th>
+              </tr>
+            </thead>
+            <tbody id="numericTableBody" class="divide-y divide-slate-800/70 text-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Data Preview Table -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 overflow-hidden">
+        <h3 class="text-base font-extrabold text-white mb-4">معاينة أول 10 صفوف من البيانات</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-xs">
+            <thead id="previewHead" class="text-slate-400 border-b border-slate-800"></thead>
+            <tbody id="previewBody" class="divide-y divide-slate-800/70 text-slate-300"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-500 mt-10">
+    DataPilot AI — مشروع Full-Stack لتحليل البيانات (FastAPI + Pandas + Tailwind CSS + Chart.js)
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
